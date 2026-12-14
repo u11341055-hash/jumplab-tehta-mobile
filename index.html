@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07100d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JumpLab V3" />
+  <title>JumpLab（JL）｜智慧跳躍影像分析</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    .jlv3-safety-all{cursor:pointer}.local-video{width:100%;height:100%;object-fit:contain;background:#000}.empty-video{color:#fff;text-align:center}.empty-video .upload-icon{font-size:42px;color:var(--v3-green);display:block;margin-bottom:10px}.field-help{color:#687971;font-size:11px}.copy-ok{color:#8cff62!important}.jlv3-report-grid article h2{color:#174f3d}.jlv3-footer-meta{line-height:1.6}
+    @media (max-width:650px){
+      html{background:#07100d}body{min-width:320px;overflow-x:hidden}
+      .jlv3-head{position:sticky;top:0;z-index:20;background:#07100df2;backdrop-filter:blur(10px)}
+      .jlv3-stage{height:auto;min-height:0;grid-template-columns:minmax(0,1fr) 86px;align-items:stretch}
+      .jlv3-video{min-height:52svh}
+      .jlv3-rail{min-height:52svh}
+      .jlv3-rail>button{min-height:48px;padding:6px 2px;touch-action:manipulation}
+      .jlv3-mini-transport button{min-height:48px}
+      .jlv3-timeline input[type=range]{height:32px}
+      .jlv3-timeline input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
+      .jlv3-timeline input[type=range]::-moz-range-thumb{width:28px;height:28px}
+      .jlv3-below{padding-bottom:28px}
+      .jlv3-below header button,.jlv3-athlete input,.jlv3-athlete select,.jlv3-export button{min-height:44px}
+      .jlv3-athlete>div{gap:12px}
+      .jlv3-modal>section{max-height:90svh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+      .jlv3-modal>section>button:not(.close){min-height:52px}
+    }
+  </style>
+</head>
+<body>
+<main class="jlv3">
+  <div class="jlv3-modal safety" id="safetyModal" role="dialog" aria-modal="true" aria-label="跳躍檢測安全說明">
+    <section><div style="font-size:42px;color:#28725a">✓</div><h2>跳躍前請先確認安全狀況</h2>
+      <p>JumpLab 是研究、教學與運動表現觀察工具，不是醫療診斷或測力板替代品。</p>
+      <ul><li>測試區域平整、乾燥、無障礙物，並有足夠落地空間。</li><li>目前沒有膝、髖、踝或下背疼痛、腫脹、不穩、近期受傷或術後限制。</li><li>目前沒有胸痛、異常呼吸困難、頭暈、昏厥感、心悸或明顯不適。</li><li>已穿著合適止滑鞋並完成熱身；DJ 使用穩固跳箱並有人員協助。</li><li>出現疼痛或任何不適會立即停止，必要時尋求醫療或合格專業人員評估。</li></ul>
+      <label class="jlv3-safety-all"><input id="safetyCheck" type="checkbox"><span><b>我已閱讀並確認以上全部安全事項</b><small>若任何一項不符合，請不要進行跳躍測驗。</small></span></label>
+      <p class="warning">AI 標記、關節角度與跳高皆為單鏡頭 2D 估算，仍須逐格人工複核。</p>
+      <button id="enterApp" disabled>請先勾選總確認</button>
+    </section>
+  </div>
+
+  <header class="jlv3-head">
+    <div class="jlv3-brand"><img src="jumplab-logo.png" alt="Jump Lab"><span><small>Version 3 · 2026 年 11 月更新</small></span></div>
+    <span class="jlv3-view-count" title="同一次開啟期間只計算一次"><span>◉</span><small>累積瀏覽</small><strong>419</strong><i>次</i></span>
+    <button class="jlv3-guide-button" id="guideBtn">ⓘ 使用說明</button>
+    <label>測驗<select id="testType"><option value="CMJ">CMJ 下蹲跳</option><option value="SJ">SJ 蹲跳</option><option value="DJ">DJ Drop Jump</option></select></label>
+    <label>FPS<select id="fps"><option>30</option><option>60</option><option>120</option><option selected>240</option></select></label>
+  </header>
+
+  <section class="jlv3-stage">
+    <div class="jlv3-view">
+      <div class="jlv3-video" id="videoPane"><button id="importBtn"><span class="upload-icon">▣</span><strong>匯入側面跳躍影片</strong><small>完整原始比例顯示，不放大、不裁切頭部與腳掌</small></button>
+        <video id="video" class="local-video" controls hidden></video>
+        <div class="jlv3-live-kpis"><span>FLIGHT TIME<b id="liveFlight">— s</b></span><span>JUMP HEIGHT<b id="liveHeight">— cm</b></span></div>
+      </div>
+      <div class="jlv3-timeline"><div class="jlv3-trim-row"><span>剪輯</span><div class="jlv3-trim-track"><div class="jlv3-trim-thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b style="left:0;width:100%"></b><input id="startTrim" class="start" type="range" min="0" max="100" value="0" disabled><input id="endTrim" class="end" type="range" min="0" max="100" value="100" disabled><em class="start-time">00:00.000</em><em class="end-time">00:00.000</em></div><small>保留 <span id="keepTime">00:00.000</span></small></div><div class="jlv3-scrub-row"><div class="jlv3-markers"><input id="scrub" type="range" min="0" max="100" value="0" disabled></div><strong id="frameTime">00:00.000</strong><small id="frameCount">Frame 0 / 1</small></div></div>
+    </div>
+    <aside class="jlv3-rail"><button>▣<span>相簿</span></button><button>◉<span>錄影</span></button><button class="ai" disabled>✦<span>AI自動標記跳躍高度</span></button><button disabled><b>骨</b><span>外骨骼 開</span></button><button disabled><b>T</b><span>腳尖離地</span></button><button disabled><b>L</b><span>首次落地</span></button><div class="jlv3-mini-transport"><button disabled>−10<span>上十格</span></button><button disabled>‹<span>上一格</span></button><button disabled>▶<span>播放</span></button><button disabled>›<span>下一格</span></button><button disabled>+10<span>下十格</span></button></div></aside>
+  </section>
+  <div class="jlv3-message" id="status">請先匯入側面跳躍影片</div>
+
+  <section class="jlv3-below">
+    <header><div><small>影片</small><strong id="fileName">尚未選擇</strong></div><button id="copyBtn">複製結果</button></header>
+    <div class="jlv3-report-grid"><article><h2>分析摘要</h2><p>跳躍高度依滯空時間換算，建議以逐格影像複核 T／L。</p></article><article><h2>跳躍結果</h2><p>Flight Time：<b id="resultFlight">—</b> s　Jump Height：<b id="resultHeight">—</b> cm</p></article></div>
+    <button class="jlv3-save-trial" id="saveTrial" disabled>儲存本次 CMJ 檢測（最多 3 次）</button>
+    <section class="jlv3-athlete"><h2>選手基本資料</h2><div><label><span>單位</span><input id="unit" placeholder="單位"></label><label><span>檢測時間</span><input id="date" type="date"></label><label><span>姓名</span><input id="name" placeholder="姓名"></label><label><span>身高（cm）</span><input id="height" type="number"></label><label><span>體重（kg）</span><input id="weight" type="number"></label><label><span>年齡</span><input id="age" type="number"></label><label><span>性別</span><select id="gender"><option>請選擇</option><option>男性</option><option>女性</option><option>其他／不提供</option></select></label><label><span>運動專項</span><input id="sport" placeholder="運動專項"></label></div><p>資料只用於本次報告，不會上傳。</p></section>
+    <section class="jlv3-export"><h2>製作與分享報告書</h2><p>三張關鍵影格只呈現在 PDF，包含同步外骨骼、髖／膝角度、AI 地板線、關鍵影格離地高度與試跳趨勢。 LINE／Gmail 分享：報告完成後會在背景準備 PDF；按鈕開啟時，點一次即可叫出手機原生分享選單。</p><div><button id="pdfBtn" disabled>下載 PDF</button><button id="shareBtn" disabled>準備分享中</button></div></section>
+    <section class="jlv3-protocol"><h2>JumpLab V3</h2><p>外骨骼跳躍影像分析報告</p><div class="jlv3-compare-values"><b>單位　<span id="reportUnit">—</span></b><b>檢測時間　<span id="reportDate">—</span></b><b>姓名　<span id="reportName">—</span></b></div></section>
+    <section class="jlv3-dashboard"><h2>目前分析結果</h2><div><article>Flight Time<strong id="dashFlight">— s</strong></article><article>Jump Height<strong id="dashHeight">— cm</strong></article><article>試跳趨勢（最佳值標示 ★）<p>AI 信心：—。外骨骼、角度、地板線與關鍵影格離地高度皆為單鏡頭 2D AI 估算，需人工逐格複核。</p></article></div></section>
+  </section>
+  <footer class="jlv3-footer"><div class="jlv3-footer-brand"><img src="jumplab-logo.png" alt="Jump Lab"><small>Vertical Jump · Web Motion Analysis</small></div><div class="jlv3-society-lockup"><img src="tshst-logo.png" alt="臺灣運動健康科技學會"><div><span>JumpLab V3</span><strong>外骨骼跳躍影像分析報告</strong><small>臺灣運動健康科技學會 · 更新日期：2026 年 11 月</small></div></div><div class="jlv3-usage-stats"><span>公開使用統計</span><strong><b>419</b> 次瀏覽</strong><strong><b>169</b> 次完成分析</strong><strong><b>65</b> 次產生報告</strong><small>跨裝置匿名累積統計</small></div><div class="jlv3-footer-meta"><span>COPYRIGHT © 2026　臺灣運動健康科技學會</span><span>研究教學與運動表現觀察用途；不作為醫療診斷或測力板替代。</span><small>影片與姿態資料僅於本機處理，不會上傳。</small></div></footer>
+  <input id="fileInput" type="file" accept="video/*" hidden>
+</main>
+<script>
+const $=s=>document.querySelector(s), modal=$('#safetyModal'), check=$('#safetyCheck'), enter=$('#enterApp'), input=$('#fileInput'), video=$('#video');
+$('#date').value=new Date().toISOString().slice(0,10);
+check.addEventListener('change',()=>{enter.disabled=!check.checked;enter.textContent=check.checked?'進入 JumpLab':'請先勾選總確認'}); enter.addEventListener('click',()=>modal.remove());
+$('#importBtn').addEventListener('click',()=>input.click());
+input.addEventListener('change',()=>{const f=input.files[0];if(!f)return; video.src=URL.createObjectURL(f);video.hidden=false;$('#importBtn').hidden=true;$('#fileName').textContent=f.name;$('#status').textContent='影片已匯入，可使用時間軸逐格檢視';['startTrim','endTrim','scrub'].forEach(id=>$('#'+id).disabled=false);$('#saveTrial').disabled=false;$('#pdfBtn').disabled=false;$('#shareBtn').disabled=false;});
+video.addEventListener('loadedmetadata',()=>{const d=video.duration||0;$('#frameCount').textContent='Frame 0 / '+Math.max(1,Math.round(d*Number($('#fps').value)));$('#keepTime').textContent=fmt(d);});
+video.addEventListener('timeupdate',()=>{const d=video.duration||0,p=d?video.currentTime/d:0;$('#scrub').value=p*100;$('#frameTime').textContent=fmt(video.currentTime);});
+$('#scrub').addEventListener('input',e=>{if(video.duration)video.currentTime=video.duration*e.target.value/100;});
+$('#fps').addEventListener('change',()=>{if(video.duration)$('#frameCount').textContent='Frame 0 / '+Math.max(1,Math.round(video.duration*Number($('#fps').value)));});
+$('#copyBtn').addEventListener('click',async()=>{const t='JumpLab V3\nFlight Time：'+$('#resultFlight').textContent+' s\nJump Height：'+$('#resultHeight').textContent+' cm';try{await navigator.clipboard.writeText(t);$('#copyBtn').textContent='已複製結果';$('#copyBtn').classList.add('copy-ok');setTimeout(()=>{$('#copyBtn').textContent='複製結果';$('#copyBtn').classList.remove('copy-ok')},1500)}catch(e){alert(t)}});
+$('#guideBtn').addEventListener('click',()=>alert('請使用側面固定鏡頭拍攝，完整保留頭部與腳掌；匯入影片後可用時間軸逐格複核 T／L。'));
+['unit','date','name'].forEach(id=>$('#'+id).addEventListener('input',()=>{$('#report'+id[0].toUpperCase()+id.slice(1)).textContent=$('#'+id).value||'—'}));
+function fmt(s){return '00:'+String(Math.floor(s/60)).padStart(2,'0')+'.'+String(Math.floor((s%60)*1000)).padStart(3,'0')}
+if('serviceWorker' in navigator && location.protocol !== 'file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body></html>

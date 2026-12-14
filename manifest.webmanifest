@@ -1,0 +1,13 @@
+{
+  "name": "JumpLab V3｜智慧跳躍影像分析",
+  "short_name": "JumpLab V3",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07100d",
+  "theme_color": "#07100d",
+  "description": "JumpLab V3 外骨骼跳躍影像分析工具",
+  "icons": [
+    {"src":"jumplab-logo.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
