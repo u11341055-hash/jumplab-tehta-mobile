@@ -1,4 +1,4 @@
-const CACHE='jumplab-v3-mobile-v3-blue';
+const CACHE='jumplab-v3-mobile-v4-blue-checks';
 const ASSETS=['./','./index.html','./styles.css','./manifest.webmanifest','./jumplab-logo.png','./tshst-logo.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
