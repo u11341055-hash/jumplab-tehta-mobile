@@ -91,3 +91,41 @@ body,.jlv3{background:#edf4fb!important;color:#173b5e!important}
   html,body{background:#edf4fb!important}
   .jlv3-head{background:#f8fbffef!important}
 }
+
+
+/* Blue-white theme: onboarding and safety checklist controls */
+.jlv3 input[type="checkbox],
+.jlv3-safety-checks input[type="checkbox"],
+.jlv3-safety-all input[type="checkbox"],
+.review-checks input[type="checkbox"],
+input[type="checkbox"]{
+  accent-color:#2476c7!important;
+}
+.jlv3-safety-checks label,
+.jlv3-safety-all,
+.review-checks button,
+.quality-card{
+  background:#f1f7fd!important;
+  border-color:#cbdced!important;
+}
+.jlv3-safety-checks label:has(input:checked),
+.jlv3-safety-all:has(input:checked),
+.review-checks button.checked,
+.quality-card>button.checked{
+  background:#e2effc!important;
+  border-color:#77a9d8!important;
+  color:#1d5f9f!important;
+}
+.jlv3-safety-checks input,
+.jlv3-safety-all input{accent-color:#2476c7!important}
+.jlv3-safety-checks label span,
+.jlv3-safety-all span,
+.jlv3-safety-all b{color:#245d91!important}
+.auto-checklist span,
+.review-checks button.checked{color:#1d5f9f!important;background:#e2effc!important;border-color:#b9d3ec!important}
+.quality-card>button.checked svg,
+.quality-strip button.checked svg{color:#2476c7!important}
+.jlv3 .jlv3-safety-checks label,
+.jlv3 .jlv3-safety-all{background:#f1f7fd!important;border-color:#cbdced!important}
+.jlv3 .jlv3-safety-checks label:has(input:checked),
+.jlv3 .jlv3-safety-all:has(input:checked){background:#e2effc!important;border-color:#77a9d8!important}
