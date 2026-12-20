@@ -38,7 +38,7 @@
     <section><div style="font-size:42px;color:#2476c7">✓</div><h2>跳躍前請先確認安全狀況</h2>
       <p>JumpLab 是研究、教學與運動表現觀察工具，不是醫療診斷或測力板替代品。</p>
       <ul><li>測試區域平整、乾燥、無障礙物，並有足夠落地空間。</li><li>目前沒有膝、髖、踝或下背疼痛、腫脹、不穩、近期受傷或術後限制。</li><li>目前沒有胸痛、異常呼吸困難、頭暈、昏厥感、心悸或明顯不適。</li><li>已穿著合適止滑鞋並完成熱身；DJ 使用穩固跳箱並有人員協助。</li><li>出現疼痛或任何不適會立即停止，必要時尋求醫療或合格專業人員評估。</li></ul>
-      <label class="jlv3-safety-all" style="background:#f1f7fd;border:2px solid #8fb5dc;color:#1d5f9f"><input id="safetyCheck" type="checkbox" style="accent-color:#2476c7"><span><b>我已閱讀並確認以上全部安全事項</b><small>若任何一項不符合，請不要進行跳躍測驗。</small></span></label>
+      <label class="jlv3-safety-all" style="background:#f1f7fd;border:2px solid #174a83;color:#1d5f9f;transition:background .15s,color .15s"><input id="safetyCheck" type="checkbox" style="accent-color:#174a83" onchange="const row=this.closest('label');const active=this.checked;row.style.setProperty('background',active?'#174a83':'#f1f7fd','important');row.style.setProperty('border-color',active?'#123d70':'#8fb5dc','important');row.style.setProperty('color',active?'#fff':'#1d5f9f','important');row.querySelectorAll('b,small').forEach(el=>el.style.setProperty('color',active?'#fff':'#1d5f9f','important'))"><span><b>我已閱讀並確認以上全部安全事項</b><small>若任何一項不符合，請不要進行跳躍測驗。</small></span></label>
       <p class="warning">AI 標記、關節角度與跳高皆為單鏡頭 2D 估算，仍須逐格人工複核。</p>
       <button id="enterApp" disabled style="background:#b8cde1;color:#fff;border:0">請先勾選總確認</button>
     </section>
