@@ -84,7 +84,7 @@ const fps=()=>Math.max(1,Number($('#fps').value)||30);
 const hasVideo=()=>!!video.src && Number.isFinite(video.duration) && video.duration>0;
 $('#date').value=new Date().toISOString().slice(0,10);
 
-check.addEventListener('change',()=>{enter.disabled=!check.checked;enter.textContent=check.checked?'進入 JumpLab':'請先勾選總確認'});
+check.addEventListener('change',()=>{const active=check.checked;enter.disabled=!active;enter.textContent=active?'進入 JumpLab':'請先勾選總確認';enter.style.setProperty('background',active?'#123d70':'#b8cde1','important');enter.style.setProperty('color','#fff','important');enter.style.setProperty('border-color',active?'#0b2e57':'#b8cde1','important');enter.style.setProperty('box-shadow',active?'0 5px 16px #123d7050':'none','important');});
 enter.addEventListener('click',()=>modal.remove());
 $('#importBtn').addEventListener('click',()=>input.click());
 $('#albumBtn').addEventListener('click',()=>input.click());
