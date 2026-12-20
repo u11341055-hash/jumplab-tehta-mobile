@@ -155,3 +155,24 @@ input[type="checkbox"]{
   background:#b8cde1!important;color:#fff!important;opacity:1!important;
 }
 .jlv3-modal.safety .warning{background:#fff6e8!important;color:#8a5b20!important}
+
+
+/* Deep-blue selected state for the initial safety confirmation */
+.jlv3-modal.safety .jlv3-safety-all:has(#safetyCheck:checked){
+  background:#174a83!important;
+  border-color:#123d70!important;
+  color:#ffffff!important;
+  box-shadow:0 0 0 3px #d5e7f8!important;
+}
+.jlv3-modal.safety .jlv3-safety-all:has(#safetyCheck:checked) b,
+.jlv3-modal.safety .jlv3-safety-all:has(#safetyCheck:checked) span,
+.jlv3-modal.safety .jlv3-safety-all:has(#safetyCheck:checked) small{
+  color:#ffffff!important;
+}
+.jlv3-modal.safety #safetyCheck{accent-color:#174a83!important}
+.jlv3-modal.safety #enterApp:not(:disabled){
+  background:#174a83!important;
+  color:#ffffff!important;
+  border:1px solid #123d70!important;
+  box-shadow:0 4px 12px #174a8340!important;
+}
