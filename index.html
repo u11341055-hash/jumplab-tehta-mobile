@@ -60,14 +60,14 @@
       </div>
       <div class="jlv3-timeline"><div class="jlv3-trim-row"><span>剪輯</span><div class="jlv3-trim-track"><div class="jlv3-trim-thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b style="left:0;width:100%"></b><input id="startTrim" class="start" type="range" min="0" max="100" value="0" disabled><input id="endTrim" class="end" type="range" min="0" max="100" value="100" disabled><em class="start-time">00:00.000</em><em class="end-time">00:00.000</em></div><small>保留 <span id="keepTime">00:00.000</span></small></div><div class="jlv3-scrub-row"><div class="jlv3-markers"><input id="scrub" type="range" min="0" max="100" value="0" disabled></div><strong id="frameTime">00:00.000</strong><small id="frameCount">Frame 0 / 1</small></div></div>
     </div>
-    <aside class="jlv3-rail"><button>▣<span>相簿</span></button><button>◉<span>錄影</span></button><button class="ai" disabled>✦<span>AI自動標記跳躍高度</span></button><button disabled><b>骨</b><span>外骨骼 開</span></button><button disabled><b>T</b><span>腳尖離地</span></button><button disabled><b>L</b><span>首次落地</span></button><div class="jlv3-mini-transport"><button disabled>−10<span>上十格</span></button><button disabled>‹<span>上一格</span></button><button disabled>▶<span>播放</span></button><button disabled>›<span>下一格</span></button><button disabled>+10<span>下十格</span></button></div></aside>
+    <aside class="jlv3-rail"><button id="albumBtn">▣<span>相簿</span></button><button id="cameraBtn">◉<span>錄影</span></button><button class="ai" disabled title="目前尚未連接姿態辨識模型">✦<span>AI自動標記跳躍高度</span></button><button disabled><b>骨</b><span>外骨骼 開</span></button><button id="markTakeoff" disabled><b>T</b><span>腳尖離地</span></button><button id="markLanding" disabled><b>L</b><span>首次落地</span></button><div class="jlv3-mini-transport"><button id="back10" disabled>−10<span>上十格</span></button><button id="prevFrame" disabled>‹<span>上一格</span></button><button id="playPause" disabled>▶<span>播放</span></button><button id="nextFrame" disabled>›<span>下一格</span></button><button id="forward10" disabled>+10<span>下十格</span></button></div></aside>
   </section>
   <div class="jlv3-message" id="status">請先匯入側面跳躍影片</div>
 
   <section class="jlv3-below">
     <header><div><small>影片</small><strong id="fileName">尚未選擇</strong></div><button id="copyBtn">複製結果</button></header>
     <div class="jlv3-report-grid"><article><h2>分析摘要</h2><p>跳躍高度依滯空時間換算，建議以逐格影像複核 T／L。</p></article><article><h2>跳躍結果</h2><p>Flight Time：<b id="resultFlight">—</b> s　Jump Height：<b id="resultHeight">—</b> cm</p></article></div>
-    <button class="jlv3-save-trial" id="saveTrial" disabled>儲存本次 CMJ 檢測（最多 3 次）</button>
+    <button class="jlv3-save-trial" id="saveTrial" disabled>儲存本次檢測</button><div class="jlv3-export-actions"><button id="csvBtn" disabled>匯出檢測紀錄 CSV</button><span id="trialCount">尚未儲存紀錄</span></div><div id="trialList" class="jlv3-trial-list" aria-live="polite"></div>
     <section class="jlv3-athlete"><h2>選手基本資料</h2><div><label><span>單位</span><input id="unit" placeholder="單位"></label><label><span>檢測時間</span><input id="date" type="date"></label><label><span>姓名</span><input id="name" placeholder="姓名"></label><label><span>身高（cm）</span><input id="height" type="number"></label><label><span>體重（kg）</span><input id="weight" type="number"></label><label><span>年齡</span><input id="age" type="number"></label><label><span>性別</span><select id="gender"><option>請選擇</option><option>男性</option><option>女性</option><option>其他／不提供</option></select></label><label><span>運動專項</span><input id="sport" placeholder="運動專項"></label></div><p>資料只用於本次報告，不會上傳。</p></section>
     <section class="jlv3-export"><h2>製作與分享報告書</h2><p>三張關鍵影格只呈現在 PDF，包含同步外骨骼、髖／膝角度、AI 地板線、關鍵影格離地高度與試跳趨勢。 LINE／Gmail 分享：報告完成後會在背景準備 PDF；按鈕開啟時，點一次即可叫出手機原生分享選單。</p><div><button id="pdfBtn" disabled>下載 PDF</button><button id="shareBtn" disabled>準備分享中</button></div></section>
     <section class="jlv3-protocol"><h2>JumpLab V3</h2><p>外骨骼跳躍影像分析報告</p><div class="jlv3-compare-values"><b>單位　<span id="reportUnit">—</span></b><b>檢測時間　<span id="reportDate">—</span></b><b>姓名　<span id="reportName">—</span></b></div></section>
@@ -78,18 +78,158 @@
 </main>
 <script>
 const $=s=>document.querySelector(s), modal=$('#safetyModal'), check=$('#safetyCheck'), enter=$('#enterApp'), input=$('#fileInput'), video=$('#video');
+let takeoffTime=null, landingTime=null, cameraStream=null, recorder=null, recordedChunks=[];
+let currentVideoUrl=null;
+const fps=()=>Math.max(1,Number($('#fps').value)||30);
+const hasVideo=()=>!!video.src && Number.isFinite(video.duration) && video.duration>0;
 $('#date').value=new Date().toISOString().slice(0,10);
-check.addEventListener('change',()=>{enter.disabled=!check.checked;enter.textContent=check.checked?'進入 JumpLab':'請先勾選總確認'}); enter.addEventListener('click',()=>modal.remove());
+
+check.addEventListener('change',()=>{enter.disabled=!check.checked;enter.textContent=check.checked?'進入 JumpLab':'請先勾選總確認'});
+enter.addEventListener('click',()=>modal.remove());
 $('#importBtn').addEventListener('click',()=>input.click());
-input.addEventListener('change',()=>{const f=input.files[0];if(!f)return; video.src=URL.createObjectURL(f);video.hidden=false;$('#importBtn').hidden=true;$('#fileName').textContent=f.name;$('#status').textContent='影片已匯入，可使用時間軸逐格檢視';['startTrim','endTrim','scrub'].forEach(id=>$('#'+id).disabled=false);$('#saveTrial').disabled=false;$('#pdfBtn').disabled=false;$('#shareBtn').disabled=false;});
-video.addEventListener('loadedmetadata',()=>{const d=video.duration||0;$('#frameCount').textContent='Frame 0 / '+Math.max(1,Math.round(d*Number($('#fps').value)));$('#keepTime').textContent=fmt(d);});
-video.addEventListener('timeupdate',()=>{const d=video.duration||0,p=d?video.currentTime/d:0;$('#scrub').value=p*100;$('#frameTime').textContent=fmt(video.currentTime);});
-$('#scrub').addEventListener('input',e=>{if(video.duration)video.currentTime=video.duration*e.target.value/100;});
-$('#fps').addEventListener('change',()=>{if(video.duration)$('#frameCount').textContent='Frame 0 / '+Math.max(1,Math.round(video.duration*Number($('#fps').value)));});
-$('#copyBtn').addEventListener('click',async()=>{const t='JumpLab V3\nFlight Time：'+$('#resultFlight').textContent+' s\nJump Height：'+$('#resultHeight').textContent+' cm';try{await navigator.clipboard.writeText(t);$('#copyBtn').textContent='已複製結果';$('#copyBtn').classList.add('copy-ok');setTimeout(()=>{$('#copyBtn').textContent='複製結果';$('#copyBtn').classList.remove('copy-ok')},1500)}catch(e){alert(t)}});
-$('#guideBtn').addEventListener('click',()=>alert('請使用側面固定鏡頭拍攝，完整保留頭部與腳掌；匯入影片後可用時間軸逐格複核 T／L。'));
-['unit','date','name'].forEach(id=>$('#'+id).addEventListener('input',()=>{$('#report'+id[0].toUpperCase()+id.slice(1)).textContent=$('#'+id).value||'—'}));
-function fmt(s){return '00:'+String(Math.floor(s/60)).padStart(2,'0')+'.'+String(Math.floor((s%60)*1000)).padStart(3,'0')}
+$('#albumBtn').addEventListener('click',()=>input.click());
+
+function setVideoFile(file){
+  if(!file)return;
+  if(currentVideoUrl)URL.revokeObjectURL(currentVideoUrl);
+  currentVideoUrl=URL.createObjectURL(file);
+  video.srcObject=null; video.src=currentVideoUrl; video.hidden=false; video.controls=true;
+  $('#importBtn').hidden=true; $('#fileName').textContent=file.name;
+  $('#status').textContent='影片已匯入，可逐格檢視並手動標記 T／L。';
+  ['startTrim','endTrim','scrub','markTakeoff','markLanding','back10','prevFrame','playPause','nextFrame','forward10','saveTrial','csvBtn','pdfBtn','shareBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=false;});
+  takeoffTime=null; landingTime=null; updateMetrics(); renderTrialList();
+}
+input.addEventListener('change',()=>setVideoFile(input.files[0]));
+
+video.addEventListener('loadedmetadata',()=>{
+  const d=video.duration||0;
+  $('#frameCount').textContent='Frame 0 / '+Math.max(1,Math.round(d*fps()));
+  $('#keepTime').textContent=fmt(d);
+  $('#startTrim').max=d; $('#endTrim').max=d;
+  $('#startTrim').value=0; $('#endTrim').value=d;
+  updateFrameReadout();
+});
+video.addEventListener('timeupdate',()=>{
+  const d=video.duration||0,p=d?video.currentTime/d:0;
+  $('#scrub').value=p*100; updateFrameReadout();
+});
+video.addEventListener('play',()=>{$('#playPause').innerHTML='Ⅱ<span>暫停</span>';});
+video.addEventListener('pause',()=>{$('#playPause').innerHTML='▶<span>播放</span>';});
+
+function fmt(s){
+  if(!Number.isFinite(s))return '00:00.000';
+  const mins=Math.floor(s/60), secs=Math.floor(s%60), ms=Math.floor((s%1)*1000);
+  return String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0')+'.'+String(ms).padStart(3,'0');
+}
+function updateFrameReadout(){
+  const t=video.currentTime||0, frame=Math.round(t*fps()), total=Math.max(1,Math.round((video.duration||0)*fps()));
+  $('#frameTime').textContent=fmt(t); $('#frameCount').textContent='Frame '+frame+' / '+total;
+}
+function seekByFrames(n){
+  if(!hasVideo())return;
+  video.pause(); video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+n/fps()));
+}
+$('#scrub').addEventListener('input',e=>{if(hasVideo())video.currentTime=video.duration*Number(e.target.value)/100;});
+$('#fps').addEventListener('change',()=>{if(hasVideo())updateFrameReadout();});
+$('#back10').addEventListener('click',()=>seekByFrames(-10));
+$('#prevFrame').addEventListener('click',()=>seekByFrames(-1));
+$('#nextFrame').addEventListener('click',()=>seekByFrames(1));
+$('#forward10').addEventListener('click',()=>seekByFrames(10));
+$('#playPause').addEventListener('click',()=>{if(!hasVideo())return;if(video.paused)video.play().catch(()=>{});else video.pause();});
+
+function updateMetrics(){
+  const valid=takeoffTime!==null&&landingTime!==null&&landingTime>takeoffTime;
+  const flight=valid?landingTime-takeoffTime:null;
+  const height=valid?9.81*flight*flight/8*100:null;
+  const f=valid?flight.toFixed(3):'—', h=valid?height.toFixed(1):'—';
+  ['resultFlight','liveFlight','dashFlight'].forEach(id=>$('#'+id).textContent=f);
+  ['resultHeight','liveHeight','dashHeight'].forEach(id=>$('#'+id).textContent=h);
+  $('#liveFlight').textContent=valid?f+' s':'— s';
+  $('#liveHeight').textContent=valid?h+' cm':'— cm';
+  $('#dashFlight').textContent=valid?f+' s':'— s';
+  $('#dashHeight').textContent=valid?h+' cm':'— cm';
+  $('#saveTrial').disabled=!valid;
+  return {valid,flight,height};
+}
+$('#markTakeoff').addEventListener('click',()=>{
+  if(!hasVideo())return; takeoffTime=video.currentTime; landingTime=null;
+  $('#status').textContent='已標記 T（腳尖離地）：'+fmt(takeoffTime)+'。請移至首次落地影格再標記 L。';
+  updateMetrics();
+});
+$('#markLanding').addEventListener('click',()=>{
+  if(!hasVideo()||takeoffTime===null)return;
+  landingTime=video.currentTime;
+  if(landingTime<=takeoffTime){$('#status').textContent='L 必須晚於 T，請重新選擇首次落地影格。';landingTime=null;updateMetrics();return;}
+  $('#status').textContent='已標記 L（首次落地）：'+fmt(landingTime)+'。滯空時間與估算跳高已更新。';
+  updateMetrics();
+});
+
+$('#startTrim').addEventListener('input',()=>{
+  const a=Number($('#startTrim').value),b=Number($('#endTrim').value);
+  if(a>b)$('#startTrim').value=b;
+  $('#keepTime').textContent=fmt(Math.max(0,Number($('#endTrim').value)-Number($('#startTrim').value)));
+});
+$('#endTrim').addEventListener('input',()=>{
+  const a=Number($('#startTrim').value),b=Number($('#endTrim').value);
+  if(b<a)$('#endTrim').value=a;
+  $('#keepTime').textContent=fmt(Math.max(0,Number($('#endTrim').value)-Number($('#startTrim').value)));
+});
+
+let trials=[];
+try{trials=JSON.parse(localStorage.getItem('jumplab_trials')||'[]');if(!Array.isArray(trials))trials=[];}catch(e){trials=[];}
+function renderTrialList(){
+  $('#trialCount').textContent='已儲存 '+trials.length+' 筆紀錄';
+  $('#csvBtn').disabled=trials.length===0;
+  $('#trialList').innerHTML=trials.map((t,i)=>'<div class="trial-row"><span><b>第 '+(i+1)+' 次</b><small>'+t.date+' · '+t.flight.toFixed(3)+' 秒 · '+t.height.toFixed(1)+' cm</small></span><button type="button" data-delete="'+i+'">刪除</button></div>').join('');
+}
+$('#trialList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-delete]');if(!b)return;
+  trials.splice(Number(b.dataset.delete),1);localStorage.setItem('jumplab_trials',JSON.stringify(trials));renderTrialList();
+});
+$('#saveTrial').addEventListener('click',()=>{
+  const m=updateMetrics();if(!m.valid)return;
+  if(trials.length>=3){$('#status').textContent='最多保留 3 次紀錄，請先刪除一筆再儲存。';return;}
+  trials.push({date:$('#date').value||new Date().toISOString().slice(0,10),name:$('#name').value||'',test:$('#testType').value,flight:m.flight,height:m.height,takeoff:takeoffTime,landing:landingTime});
+  localStorage.setItem('jumplab_trials',JSON.stringify(trials));renderTrialList();$('#status').textContent='本次檢測已儲存在此裝置的瀏覽器。';
+});
+$('#csvBtn').addEventListener('click',()=>{
+  const rows=[['日期','姓名','測驗','滯空時間(秒)','估算跳高(cm)','T時間(秒)','L時間(秒)'],...trials.map(t=>[t.date,t.name,t.test,t.flight.toFixed(3),t.height.toFixed(1),t.takeoff.toFixed(3),t.landing.toFixed(3)])];
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'jumplab-records.csv');
+});
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+
+$('#copyBtn').addEventListener('click',async()=>{
+  const m=updateMetrics(),t='JumpLab V3\nFlight Time：'+(m.valid?m.flight.toFixed(3):'—')+' s\nJump Height：'+(m.valid?m.height.toFixed(1):'—')+' cm';
+  try{await navigator.clipboard.writeText(t);$('#copyBtn').textContent='已複製結果';$('#copyBtn').classList.add('copy-ok');setTimeout(()=>{$('#copyBtn').textContent='複製結果';$('#copyBtn').classList.remove('copy-ok')},1500);}catch(e){alert(t);}
+});
+$('#guideBtn').addEventListener('click',()=>alert('請使用側面固定鏡頭拍攝，完整保留頭部與腳掌；匯入影片後使用時間軸逐格檢視，先標記 T（腳尖離地），再標記 L（首次落地）。跳高由滯空時間估算，假設起跳與落地高度相同。'));
+$('#pdfBtn').addEventListener('click',()=>window.print());
+$('#shareBtn').addEventListener('click',async()=>{
+  const m=updateMetrics(),text='JumpLab V3 檢測結果\n姓名：'+($('#name').value||'未填寫')+'\n測驗：'+$('#testType').value+'\n滯空時間：'+(m.valid?m.flight.toFixed(3)+' 秒':'尚未完成標記')+'\n估算跳高：'+(m.valid?m.height.toFixed(1)+' cm':'尚未完成標記');
+  if(navigator.share){try{await navigator.share({title:'JumpLab V3 檢測結果',text});}catch(e){}}
+  else{try{await navigator.clipboard.writeText(text);$('#status').textContent='此裝置不支援原生分享，已複製報告文字。';}catch(e){alert(text);}}
+});
+['unit','date','name'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  const target=$('#report'+id[0].toUpperCase()+id.slice(1));if(target)target.textContent=$('#'+id).value||'—';
+}));
+$('#cameraBtn').addEventListener('click',async()=>{
+  if(recorder&&recorder.state==='recording'){recorder.stop();$('#cameraBtn').innerHTML='◉<span>錄影</span>';return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('此瀏覽器或裝置目前不支援相機錄影，請改用相簿匯入影片。');return;}
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const chunks=[];recorder=new MediaRecorder(cameraStream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    recorder.onstop=()=>{
+      cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;
+      const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+      setVideoFile(new File([blob],'jumplab-camera-recording.webm',{type:blob.type}));
+      $('#status').textContent='相機錄影完成，影片已載入，可開始逐格分析。';
+    };
+    video.srcObject=cameraStream;video.hidden=false;video.controls=false;await video.play();
+    recorder.start();$('#cameraBtn').innerHTML='■<span>停止錄影</span>';$('#status').textContent='正在錄影；再次按下錄影按鈕即可停止。';
+  }catch(e){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;alert('無法啟動相機。請確認網站使用 HTTPS，並允許瀏覽器使用相機。');}
+});
+renderTrialList();
 if('serviceWorker' in navigator && location.protocol !== 'file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body></html>
