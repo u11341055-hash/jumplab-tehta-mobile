@@ -129,3 +129,29 @@ input[type="checkbox"]{
 .jlv3 .jlv3-safety-all{background:#f1f7fd!important;border-color:#cbdced!important}
 .jlv3 .jlv3-safety-checks label:has(input:checked),
 .jlv3 .jlv3-safety-all:has(input:checked){background:#e2effc!important;border-color:#77a9d8!important}
+
+
+/* Final override: safety confirmation screen must also use blue-white colors */
+.jlv3-modal.safety>section>div:first-child{color:#2476c7!important}
+.jlv3-modal.safety h2{color:#1d5f9f!important}
+.jlv3-modal.safety .jlv3-safety-all{
+  background:#f1f7fd!important;
+  border:2px solid #8fb5dc!important;
+  color:#1d5f9f!important;
+}
+.jlv3-modal.safety .jlv3-safety-all:has(input:checked){
+  background:#e2effc!important;
+  border-color:#2476c7!important;
+}
+.jlv3-modal.safety .jlv3-safety-all input[type="checkbox"]{
+  accent-color:#2476c7!important;
+}
+.jlv3-modal.safety .jlv3-safety-all b,
+.jlv3-modal.safety .jlv3-safety-all span{color:#1d5f9f!important}
+.jlv3-modal.safety>section>button:not(.close){
+  background:#246bb4!important;color:#fff!important;border:0!important;
+}
+.jlv3-modal.safety>section>button:disabled{
+  background:#b8cde1!important;color:#fff!important;opacity:1!important;
+}
+.jlv3-modal.safety .warning{background:#fff6e8!important;color:#8a5b20!important}
