@@ -35,3 +35,59 @@
   .jlv3-below{background:#fff!important;padding:0!important}
   .jlv3-report-grid article,.jlv3-athlete,.jlv3-export,.jlv3-protocol,.jlv3-dashboard{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
 }
+
+/* JumpLab blue-white theme */
+:root{
+  --v3-bg:#edf4fb;
+  --v3-panel:#ffffff;
+  --v3-line:#cbdced;
+  --v3-green:#2476c7;
+  --v3-blue:#55b9f2;
+  --v3-red:#dc5968;
+  --v3-text:#173b5e;
+  --v3-muted:#647f99;
+}
+body,.jlv3{background:#edf4fb!important;color:#173b5e!important}
+.jlv3-head{background:#f8fbff!important;border-bottom:1px solid #cbdced!important}
+.jlv3-brand small,.jlv3-head label{color:#647f99!important}
+.jlv3-head select{background:#fff!important;color:#173b5e!important;border-color:#cbdced!important}
+.jlv3-guide-button{background:#e6f1fc!important;color:#1d5f9f!important;border-color:#c4d9ef!important}
+.jlv3-view{background:#dceafa!important;border-color:#cbdced!important}
+.jlv3-video{background:#e7f1fb!important}
+.jlv3-video>button{background:#f8fbff!important;color:#173b5e!important;border:1px dashed #8fb5dc!important}
+.jlv3-video>button svg{color:#2476c7!important}
+.jlv3-video>button small{color:#647f99!important}
+.jlv3-live-kpis span{background:#ffffffed!important;color:#647f99!important;border-color:#cbdced!important}
+.jlv3-live-kpis b{color:#1d5f9f!important}
+.jlv3-timeline{background:#e6f0fa!important;color:#234d73!important}
+.jlv3-timeline input{accent-color:#2476c7!important}
+.jlv3-rail{background:#f8fbff!important;border-color:#cbdced!important}
+.jlv3-rail>button{background:#e8f2fc!important;color:#1d5f9f!important;border-color:#cbdced!important}
+.jlv3-rail>button svg,.jlv3-rail>button b{color:#2476c7!important}
+.jlv3-rail>button.ai{background:linear-gradient(135deg,#246bb4,#58b9ed)!important;color:#fff!important}
+.jlv3-rail>button.ai svg{color:#fff!important}
+.jlv3-mini-transport button{background:#d9e9f8!important;color:#1d5f9f!important;border-color:#c2d8ee!important}
+.jlv3-message{background:#dceafa!important;color:#1d5f9f!important;border-top:1px solid #cbdced!important}
+.jlv3-below{background:#f2f7fc!important;color:#173b5e!important}
+.jlv3-below header button,.jlv3-export-actions button,.jlv3-trial-list button:not([data-delete]),.jlv3-export button,.jlv3-save-trial{background:#246bb4!important;color:#fff!important}
+.jlv3-report-grid article,.jlv3-athlete,.jlv3-export,.jlv3-protocol,.jlv3-dashboard,.jlv3-comparison{background:#fff!important;border:1px solid #d7e5f3!important;box-shadow:0 6px 24px #174a7512!important}
+.jlv3-report-grid h2,.jlv3-report-grid article h2,.jlv3-athlete h2,.jlv3-export h2,.jlv3-protocol h2,.jlv3-dashboard h2,.jlv3-comparison h2{color:#1d5f9f!important}
+.jlv3-report-grid p,.jlv3-athlete p,.jlv3-export p{color:#58738d!important}
+.jlv3-athlete input,.jlv3-athlete select{background:#fbfdff!important;color:#173b5e!important;border-color:#cbdced!important}
+.jlv3-protocol b{background:#eaf3fc!important;color:#245d91!important}
+.jlv3-angle-grid>div{background:#dceafa!important;color:#173b5e!important}
+.jlv3-angle-grid span{color:#58738d!important}
+.jlv3-angle-grid strong{color:#1d5f9f!important}
+.jlv3-trial-list .trial-row{background:#fff!important;border-color:#d7e5f3!important}
+.jlv3-trial-list .trial-row b{color:#1d5f9f!important}
+.jlv3-trial-list .trial-row small,.jlv3-export-actions span{color:#647f99!important}
+.jlv3-trial-list button[data-delete]{background:#b84b55!important}
+.jlv3>footer{color:#647f99!important}
+.jlv3-modal>section{background:#fff!important;color:#173b5e!important;border:1px solid #cbdced!important}
+.jlv3-modal>section h2{color:#1d5f9f!important}
+.jlv3-modal>section p,.jlv3-modal>section li{color:#58738d!important}
+.jlv3-modal .warning{background:#fff6e8!important;color:#8a5b20!important}
+@media(max-width:650px){
+  html,body{background:#edf4fb!important}
+  .jlv3-head{background:#f8fbffef!important}
+}
