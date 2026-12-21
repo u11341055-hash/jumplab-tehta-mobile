@@ -176,3 +176,22 @@ input[type="checkbox"]{
   border:1px solid #123d70!important;
   box-shadow:0 4px 12px #174a8340!important;
 }
+
+
+/* JumpLab 2.0 performance tracking modules */
+.jlv3-progress{margin:22px 0;padding:22px;background:#f8fbff;border:1px solid #cbdced;border-radius:18px;color:#173b5e}
+.jlv3-progress h2,.jlv3-progress h3{color:#1d5f9f;margin:4px 0 8px}
+.jlv3-progress p,.jlv3-progress small{color:#647f99}
+.progress-heading small{letter-spacing:.12em;color:#2476c7;font-weight:800}
+.progress-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}
+.progress-tools label,.training-notes label{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1;color:#315675;font-size:13px}
+.progress-tools input,.progress-tools select,.training-notes textarea{width:100%;min-height:42px;border:1px solid #cbdced;border-radius:10px;background:#fff;color:#173b5e;padding:10px;font:inherit}
+.jlv3-progress button{min-height:42px;border:0;border-radius:10px;padding:9px 16px;background:#246bb4;color:#fff;font-weight:700;cursor:pointer}
+.progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.progress-stats article,.progress-chart-card,.training-notes{background:#fff;border:1px solid #d7e5f3;border-radius:14px;padding:15px}
+.progress-stats article small{display:block}.progress-stats article strong{display:block;color:#174a83;font-size:clamp(19px,3vw,28px);margin-top:8px}
+.progress-chart-card p{font-size:12px}.progress-chart{min-height:170px;display:flex;align-items:center;justify-content:center;color:#647f99}.progress-chart svg{width:100%;height:auto;max-height:240px;overflow:visible}
+.goal-progress{flex:1;min-width:190px}.goal-progress small{display:block;margin-bottom:8px}.goal-track{height:10px;border-radius:99px;background:#e4edf7;overflow:hidden}.goal-track i{display:block;width:0;height:100%;background:#2476c7;border-radius:99px;transition:width .2s}
+.training-notes{margin-top:16px}.training-notes textarea{resize:vertical}.training-notes button{margin-top:10px}.note-list{display:grid;gap:8px;margin-top:12px}.note-list article{padding:10px;background:#f1f7fd;border-radius:10px}.note-list article p{white-space:pre-wrap;margin:5px 0 0;color:#315675}
+.progress-disclaimer{font-size:11px;line-height:1.6;margin-top:14px}
+@media(max-width:650px){.jlv3-progress{padding:15px;margin:14px 0}.progress-stats{grid-template-columns:1fr}.progress-tools{align-items:stretch}.progress-tools button{width:100%}}
