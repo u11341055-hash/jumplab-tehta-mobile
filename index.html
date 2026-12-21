@@ -73,6 +73,28 @@
     <section class="jlv3-protocol"><h2>JumpLab V3</h2><p>外骨骼跳躍影像分析報告</p><div class="jlv3-compare-values"><b>單位　<span id="reportUnit">—</span></b><b>檢測時間　<span id="reportDate">—</span></b><b>姓名　<span id="reportName">—</span></b></div></section>
     <section class="jlv3-dashboard"><h2>目前分析結果</h2><div><article>Flight Time<strong id="dashFlight">— s</strong></article><article>Jump Height<strong id="dashHeight">— cm</strong></article><article>試跳趨勢（最佳值標示 ★）<p>AI 信心：—。外骨骼、角度、地板線與關鍵影格離地高度皆為單鏡頭 2D AI 估算，需人工逐格複核。</p></article></div></section>
   </section>
+
+    <section class="jlv3-progress" id="progressHub">
+      <div class="progress-heading"><div><small>ATHLETE PERFORMANCE</small><h2>個人表現追蹤中心</h2><p>整理歷次跳躍成績、個人最佳紀錄與訓練目標。</p></div></div>
+      <div class="progress-tools">
+        <label>選手／個人名稱<input id="athleteName" placeholder="輸入選手姓名"></label>
+        <button id="addAthlete" type="button">新增／選取選手</button>
+        <label>目前查看<select id="athleteSelect"><option value="">全部紀錄</option></select></label>
+      </div>
+      <div class="progress-stats">
+        <article><small>檢測次數</small><strong id="progressCount">0</strong></article>
+        <article><small>個人最佳跳高</small><strong id="progressBest">— cm</strong></article>
+        <article><small>最近一次跳高</small><strong id="progressLatest">— cm</strong></article>
+      </div>
+      <div class="progress-chart-card"><h3>跳躍高度變化</h3><p>依目前選取的選手顯示已儲存的檢測結果。</p><div id="progressChart" class="progress-chart"><span>完成並儲存檢測後，這裡會顯示成績趨勢。</span></div></div>
+      <div class="progress-tools">
+        <label>跳躍高度目標（cm）<input id="jumpGoal" type="number" min="1" step="0.1" placeholder="例如 40"></label>
+        <button id="saveGoal" type="button">儲存目標</button>
+        <div class="goal-progress"><small id="goalText">尚未設定目標</small><div class="goal-track"><i id="goalFill"></i></div></div>
+      </div>
+      <div class="training-notes"><h3>訓練日誌</h3><label>今日訓練內容／心得<textarea id="trainingNote" rows="3" placeholder="記錄訓練內容、感受或下次想調整的地方…"></textarea></label><button id="saveNote" type="button">儲存訓練日誌</button><div id="noteList" class="note-list"></div></div>
+      <p class="progress-disclaimer">資料目前儲存在這台裝置的瀏覽器中；不同裝置之間不會自動同步。趨勢圖與個人最佳紀錄依已儲存的測驗資料計算，供訓練觀察參考。</p>
+    </section>
   <footer class="jlv3-footer"><div class="jlv3-footer-brand"><img src="jumplab-logo.png" alt="Jump Lab"><small>Vertical Jump · Web Motion Analysis</small></div><div class="jlv3-society-lockup"><img src="tshst-logo.png" alt="臺灣運動健康科技學會"><div><span>JumpLab V3</span><strong>外骨骼跳躍影像分析報告</strong><small>臺灣運動健康科技學會 · 更新日期：2026 年 11 月</small></div></div><div class="jlv3-usage-stats"><span>公開使用統計</span><strong><b>419</b> 次瀏覽</strong><strong><b>169</b> 次完成分析</strong><strong><b>65</b> 次產生報告</strong><small>跨裝置匿名累積統計</small></div><div class="jlv3-footer-meta"><span>COPYRIGHT © 2026　臺灣運動健康科技學會</span><span>研究教學與運動表現觀察用途；不作為醫療診斷或測力板替代。</span><small>影片與姿態資料僅於本機處理，不會上傳。</small></div></footer>
   <input id="fileInput" type="file" accept="video/*" hidden>
 </main>
@@ -190,8 +212,7 @@ $('#trialList').addEventListener('click',e=>{
 });
 $('#saveTrial').addEventListener('click',()=>{
   const m=updateMetrics();if(!m.valid)return;
-  if(trials.length>=3){$('#status').textContent='最多保留 3 次紀錄，請先刪除一筆再儲存。';return;}
-  trials.push({date:$('#date').value||new Date().toISOString().slice(0,10),name:$('#name').value||'',test:$('#testType').value,flight:m.flight,height:m.height,takeoff:takeoffTime,landing:landingTime});
+  trials.push({date:$('#date').value||new Date().toISOString().slice(0,10),name:$('#name').value||$('#athleteName')?.value||'',athlete:$('#name').value||$('#athleteName')?.value||'',test:$('#testType').value,flight:m.flight,height:m.height,takeoff:takeoffTime,landing:landingTime});
   localStorage.setItem('jumplab_trials',JSON.stringify(trials));renderTrialList();$('#status').textContent='本次檢測已儲存在此裝置的瀏覽器。';
 });
 $('#csvBtn').addEventListener('click',()=>{
@@ -320,6 +341,53 @@ $('#aiAuto').addEventListener('click',async()=>{
     aiBusy=false;button.disabled=false;
   }
 });
+
+
+const athleteStoreKey='jumplab_athletes_v1', goalStoreKey='jumplab_goals_v1', noteStoreKey='jumplab_notes_v1';
+let athletes=[];let goals={};let notes=[];
+try{athletes=JSON.parse(localStorage.getItem(athleteStoreKey)||'[]');}catch(e){athletes=[];}
+try{goals=JSON.parse(localStorage.getItem(goalStoreKey)||'{}');}catch(e){goals={};}
+try{notes=JSON.parse(localStorage.getItem(noteStoreKey)||'[]');}catch(e){notes=[];}
+const athleteSelect=$('#athleteSelect'), athleteName=$('#athleteName');
+function activeAthlete(){return athleteSelect.value||'';}
+function refreshAthletes(){
+  const current=athleteSelect.value;
+  athleteSelect.innerHTML='<option value="">全部紀錄</option>'+athletes.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
+  if(athletes.includes(current))athleteSelect.value=current;
+  drawProgress();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+$('#addAthlete').addEventListener('click',()=>{
+  const name=athleteName.value.trim();if(!name){$('#status').textContent='請先輸入選手姓名。';return;}
+  if(!athletes.includes(name))athletes.push(name);
+  localStorage.setItem(athleteStoreKey,JSON.stringify(athletes));
+  athleteSelect.value=name;$('#name').value=name;refreshAthletes();
+  $('#status').textContent='已建立／選取選手：'+name;
+});
+athleteSelect.addEventListener('change',()=>{if(athleteSelect.value){athleteName.value=athleteSelect.value;$('#name').value=athleteSelect.value;}drawProgress();drawNotes();});
+function selectedTrials(){const who=activeAthlete();return trials.filter(t=>!who||(t.athlete||t.name||'')===who).sort((a,b)=>(a.date||'').localeCompare(b.date||''));}
+function drawProgress(){
+  const data=selectedTrials(),best=data.length?Math.max(...data.map(t=>Number(t.height)||0)):0,last=data[data.length-1];
+  $('#progressCount').textContent=String(data.length);
+  $('#progressBest').textContent=best?best.toFixed(1)+' cm':'— cm';
+  $('#progressLatest').textContent=last?Number(last.height).toFixed(1)+' cm':'— cm';
+  const goal=Number(goals[activeAthlete()]||0),fill=$('#goalFill');
+  $('#jumpGoal').value=goal||'';
+  if(goal&&last){const pct=Math.min(100,Math.max(0,Number(last.height)/goal*100));$('#goalText').textContent='最近成績 '+Number(last.height).toFixed(1)+' / '+goal.toFixed(1)+' cm（'+pct.toFixed(0)+'%）';fill.style.width=pct+'%';}
+  else{$('#goalText').textContent=goal?'已設定目標 '+goal+' cm，儲存一次檢測即可查看進度':'尚未設定目標';fill.style.width='0%';}
+  const box=$('#progressChart');
+  if(!data.length){box.innerHTML='<span>目前沒有這位選手的紀錄，完成並儲存檢測後即可查看趨勢。</span>';return;}
+  const vals=data.map(t=>Number(t.height)||0),max=Math.max(...vals,1)*1.18,min=Math.min(...vals,0),range=Math.max(1,max-min),w=620,h=210,pad=34;
+  const pts=vals.map((v,i)=>({x:pad+(vals.length===1?0:i*(w-pad*2)/(vals.length-1)),y:h-pad-(v-min)/range*(h-pad*2),v}));
+  const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+  box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="跳躍高度趨勢圖"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#cbdced"/><path d="'+path+'" fill="none" stroke="#2476c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="6" fill="#174a83"><title>'+data[i].date+'：'+p.v.toFixed(1)+' cm</title></circle><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" fill="#174a83" font-size="12">'+p.v.toFixed(1)+'</text>').join('')+'<text x="'+pad+'" y="'+(h-8)+'" fill="#647f99" font-size="11">'+escapeHtml(data[0].date||'第1次')+'</text><text x="'+(w-pad)+'" y="'+(h-8)+'" text-anchor="end" fill="#647f99" font-size="11">'+escapeHtml(data[data.length-1].date||'最近一次')+'</text></svg>';
+}
+$('#saveGoal').addEventListener('click',()=>{const val=Number($('#jumpGoal').value);if(!val||val<=0){$('#status').textContent='請輸入大於 0 的跳躍高度目標。';return;}goals[activeAthlete()]=val;localStorage.setItem(goalStoreKey,JSON.stringify(goals));drawProgress();$('#status').textContent='訓練目標已儲存。';});
+function drawNotes(){const who=activeAthlete();const list=notes.filter(n=>!who||n.athlete===who).slice().reverse();$('#noteList').innerHTML=list.length?list.map(n=>'<article><b>'+escapeHtml(n.date)+'</b><p>'+escapeHtml(n.text)+'</p></article>').join(''):'<small>尚無訓練日誌。</small>';}
+$('#saveNote').addEventListener('click',()=>{const text=$('#trainingNote').value.trim();if(!text){$('#status').textContent='請先輸入訓練內容或心得。';return;}notes.push({date:new Date().toLocaleDateString('zh-TW'),athlete:activeAthlete(),text});localStorage.setItem(noteStoreKey,JSON.stringify(notes));$('#trainingNote').value='';drawNotes();$('#status').textContent='訓練日誌已儲存於此裝置。';});
+const originalRenderTrialList=renderTrialList;
+renderTrialList=function(){originalRenderTrialList();drawProgress();drawNotes();};
+refreshAthletes();drawNotes();
 
 renderTrialList();
 if('serviceWorker' in navigator && location.protocol !== 'file:'){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});}
