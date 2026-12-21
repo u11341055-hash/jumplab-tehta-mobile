@@ -87,6 +87,16 @@
         <article><small>最近一次跳高</small><strong id="progressLatest">— cm</strong></article>
       </div>
       <div class="progress-chart-card"><h3>跳躍高度變化</h3><p>依目前選取的選手顯示已儲存的檢測結果。</p><div id="progressChart" class="progress-chart"><span>完成並儲存檢測後，這裡會顯示成績趨勢。</span></div></div>
+
+      <div class="progress-chart-card"><h3>滯空時間變化</h3><p>同步追蹤每次測驗的滯空時間。</p><div id="flightChart" class="progress-chart"><span>儲存檢測後顯示滯空時間趨勢。</span></div></div>
+      <section class="smart-report-card"><div><small>SMART PERFORMANCE INSIGHTS</small><h3>AI 個人化表現報告</h3><p>依目前選手已儲存的跳躍數據，整理近期變化與訓練觀察。</p></div><button id="generateReport" type="button">產生分析報告</button><div id="aiReportOutput" class="ai-report-output">選擇選手並累積至少一筆檢測紀錄，即可產生個人化摘要。</div><small class="report-note">此報告由網站依測驗數據產生規則式分析，不代表醫療診斷或專業教練評估。</small></section>
+      <section class="video-compare-card"><div><small>VIDEO COMPARISON</small><h3>跳躍影片前後比較</h3><p>重新選擇兩次測驗影片，即可並排播放及比較已儲存的數據。</p></div>
+        <div class="compare-pickers"><label>較早影片<input id="compareVideoA" type="file" accept="video/*"></label><label>較新影片<input id="compareVideoB" type="file" accept="video/*"></label></div>
+        <div class="compare-videos"><video id="comparePlayerA" controls playsinline></video><video id="comparePlayerB" controls playsinline></video></div>
+        <div class="compare-metrics"><label>較早檢測<select id="compareTrialA"></select></label><label>較新檢測<select id="compareTrialB"></select></label></div>
+        <div id="compareResult" class="compare-result">選擇兩筆檢測紀錄，即可比較跳躍高度與滯空時間。</div>
+        <small class="report-note">影片僅在目前瀏覽器暫時載入，不會自動上傳或永久保存；重新整理後需重新選擇影片。</small>
+      </section>
       <div class="progress-tools">
         <label>跳躍高度目標（cm）<input id="jumpGoal" type="number" min="1" step="0.1" placeholder="例如 40"></label>
         <button id="saveGoal" type="button">儲存目標</button>
@@ -375,6 +385,7 @@ function drawProgress(){
   $('#jumpGoal').value=goal||'';
   if(goal&&last){const pct=Math.min(100,Math.max(0,Number(last.height)/goal*100));$('#goalText').textContent='最近成績 '+Number(last.height).toFixed(1)+' / '+goal.toFixed(1)+' cm（'+pct.toFixed(0)+'%）';fill.style.width=pct+'%';}
   else{$('#goalText').textContent=goal?'已設定目標 '+goal+' cm，儲存一次檢測即可查看進度':'尚未設定目標';fill.style.width='0%';}
+  drawFlightTrend(data);
   const box=$('#progressChart');
   if(!data.length){box.innerHTML='<span>目前沒有這位選手的紀錄，完成並儲存檢測後即可查看趨勢。</span>';return;}
   const vals=data.map(t=>Number(t.height)||0),max=Math.max(...vals,1)*1.18,min=Math.min(...vals,0),range=Math.max(1,max-min),w=620,h=210,pad=34;
@@ -382,6 +393,41 @@ function drawProgress(){
   const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
   box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="跳躍高度趨勢圖"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#cbdced"/><path d="'+path+'" fill="none" stroke="#2476c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="6" fill="#174a83"><title>'+data[i].date+'：'+p.v.toFixed(1)+' cm</title></circle><text x="'+p.x+'" y="'+(p.y-12)+'" text-anchor="middle" fill="#174a83" font-size="12">'+p.v.toFixed(1)+'</text>').join('')+'<text x="'+pad+'" y="'+(h-8)+'" fill="#647f99" font-size="11">'+escapeHtml(data[0].date||'第1次')+'</text><text x="'+(w-pad)+'" y="'+(h-8)+'" text-anchor="end" fill="#647f99" font-size="11">'+escapeHtml(data[data.length-1].date||'最近一次')+'</text></svg>';
 }
+
+function drawFlightTrend(data){
+ const box=$('#flightChart');if(!data.length){box.innerHTML='<span>目前沒有檢測紀錄。</span>';return;}
+ const vals=data.map(t=>Number(t.flight)||0),max=Math.max(...vals,.01)*1.18,min=Math.min(...vals,0),range=Math.max(.01,max-min),w=620,h=190,pad=34;
+ const pts=vals.map((v,i)=>({x:pad+(vals.length===1?0:i*(w-pad*2)/(vals.length-1)),y:h-pad-(v-min)/range*(h-pad*2),v}));
+ const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+ box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="滯空時間趨勢圖"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#cbdced"/><path d="'+path+'" fill="none" stroke="#3b82c4" stroke-width="4" stroke-linecap="round"/>'+pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="#174a83"><title>'+escapeHtml(data[i].date)+'：'+p.v.toFixed(3)+' 秒</title></circle><text x="'+p.x+'" y="'+(p.y-10)+'" text-anchor="middle" fill="#174a83" font-size="12">'+p.v.toFixed(3)+'s</text>').join('')+'</svg>';
+}
+function fillCompareOptions(){
+ const data=selectedTrials(),opts=data.map((t,i)=>'<option value="'+i+'">'+escapeHtml(t.date||'未註明日期')+'｜'+Number(t.height).toFixed(1)+' cm｜'+Number(t.flight).toFixed(3)+' s</option>').join('');
+ ['compareTrialA','compareTrialB'].forEach(id=>$('#'+id).innerHTML=opts||'<option value="">尚無檢測紀錄</option>');
+ if(data.length>1)$('#compareTrialB').selectedIndex=data.length-1;
+ drawCompareResult();
+}
+function drawCompareResult(){
+ const data=selectedTrials(),a=Number($('#compareTrialA').value),b=Number($('#compareTrialB').value),box=$('#compareResult');
+ if(data.length<2||!data[a]||!data[b]||a===b){box.textContent='請選擇兩筆不同的檢測紀錄進行比較。';return;}
+ const old=data[a],now=data[b],dh=Number(now.height)-Number(old.height),df=Number(now.flight)-Number(old.flight),pct=Number(old.height)?dh/Number(old.height)*100:0;
+ box.innerHTML='<div class="compare-result-grid"><article><small>跳躍高度差異</small><strong>'+(dh>=0?'+':'')+dh.toFixed(1)+' cm</strong></article><article><small>滯空時間差異</small><strong>'+(df>=0?'+':'')+df.toFixed(3)+' s</strong></article><article><small>高度變化</small><strong>'+(pct>=0?'+':'')+pct.toFixed(1)+'%</strong></article></div><p>'+escapeHtml(old.date)+' → '+escapeHtml(now.date)+'。'+(dh>0?'本次估算跳躍高度較高。':dh<0?'本次估算跳躍高度較低。':'兩次估算跳躍高度相同。')+'</p>';
+}
+['compareTrialA','compareTrialB'].forEach(id=>$('#'+id).addEventListener('change',drawCompareResult));
+function attachCompareVideo(inputId,playerId){
+ let url=null;$('#'+inputId).addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);const player=$('#'+playerId);player.src=url;player.load();});
+}
+attachCompareVideo('compareVideoA','comparePlayerA');attachCompareVideo('compareVideoB','comparePlayerB');
+$('#generateReport').addEventListener('click',()=>{
+ const data=selectedTrials(),out=$('#aiReportOutput');if(!data.length){out.textContent='目前沒有可分析的檢測紀錄。請先完成並儲存一次跳躍測驗。';return;}
+ const best=Math.max(...data.map(t=>Number(t.height)||0)),latest=data[data.length-1],first=data[0],delta=Number(latest.height)-Number(first.height),flightDelta=Number(latest.flight)-Number(first.flight),recent=data.slice(-3),avg=recent.reduce((s,t)=>s+Number(t.height||0),0)/recent.length;
+ const trend=data.length<2?'目前只有一筆資料，建議持續累積測驗，建立個人基準。':delta>.05?'從第一筆到最近一次紀錄，估算跳躍高度呈上升變化。':delta<-.05?'最近一次估算高度低於第一筆紀錄，建議觀察測驗條件、疲勞與動作一致性。':'目前前後紀錄差異不大，整體表現相對穩定。';
+ const athlete=activeAthlete()||latest.athlete||latest.name||'目前選取的紀錄';
+ out.innerHTML='<h4>'+escapeHtml(athlete)+'｜表現摘要</h4><ul><li>累積檢測 '+data.length+' 次，個人最高估算跳躍高度 '+best.toFixed(1)+' cm。</li><li>最近一次：'+Number(latest.height).toFixed(1)+' cm，滯空時間 '+Number(latest.flight).toFixed(3)+' 秒。</li><li>'+trend+'</li><li>最近最多三次平均估算高度 '+avg.toFixed(1)+' cm；與首筆相比高度差 '+(delta>=0?'+':'')+delta.toFixed(1)+' cm，滯空時間差 '+(flightDelta>=0?'+':'')+flightDelta.toFixed(3)+' 秒。</li></ul><p><b>訓練觀察：</b>建議盡量維持相同拍攝角度、距離與標記標準，並在充分休息下重複測驗；若成績下降，先檢查測驗條件及動作一致性，再觀察後續趨勢。</p>';
+});
+const oldRender=renderTrialList;
+renderTrialList=function(){oldRender();drawProgress();drawNotes();fillCompareOptions();};
+fillCompareOptions();
 $('#saveGoal').addEventListener('click',()=>{const val=Number($('#jumpGoal').value);if(!val||val<=0){$('#status').textContent='請輸入大於 0 的跳躍高度目標。';return;}goals[activeAthlete()]=val;localStorage.setItem(goalStoreKey,JSON.stringify(goals));drawProgress();$('#status').textContent='訓練目標已儲存。';});
 function drawNotes(){const who=activeAthlete();const list=notes.filter(n=>!who||n.athlete===who).slice().reverse();$('#noteList').innerHTML=list.length?list.map(n=>'<article><b>'+escapeHtml(n.date)+'</b><p>'+escapeHtml(n.text)+'</p></article>').join(''):'<small>尚無訓練日誌。</small>';}
 $('#saveNote').addEventListener('click',()=>{const text=$('#trainingNote').value.trim();if(!text){$('#status').textContent='請先輸入訓練內容或心得。';return;}notes.push({date:new Date().toLocaleDateString('zh-TW'),athlete:activeAthlete(),text});localStorage.setItem(noteStoreKey,JSON.stringify(notes));$('#trainingNote').value='';drawNotes();$('#status').textContent='訓練日誌已儲存於此裝置。';});
